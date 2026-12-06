@@ -25,6 +25,11 @@ package main
 type Contract struct {
 	Count int
 }
+
+// @contract:view
+func (c *Contract) GetCount() int {
+	return c.Count
+}
 `
 	dir := setupTestProject(t, contractCode)
 
@@ -54,6 +59,7 @@ func TestGenerateCode_ParameterCapitalization(t *testing.T) {
 	contractCode := `
 package main
 
+// @contract:state
 type Contract struct {}
 
 // @contract:mutating
@@ -91,6 +97,7 @@ func TestGenerateCode_InitAndPayable(t *testing.T) {
 	contractCode := `
 package main
 
+// @contract:state
 type Contract struct {}
 
 // @contract:init
@@ -119,6 +126,7 @@ func (c *Contract) InitContract(startMsg string) {}
 func TestGenerateCode_ComplexTypes(t *testing.T) {
 	contractCode := `
 package main
+// @contract:state
 type Contract struct {}
 
 // @contract:view
@@ -141,6 +149,7 @@ func (c *Contract) UpdateList(items []string, data map[string]int) {}
 func TestGenerateCode_PrivateMethods(t *testing.T) {
 	contractCode := `
 package main
+// @contract:state
 type Contract struct {}
 
 // @contract:public
@@ -173,6 +182,7 @@ func (c *Contract) ViewMethod() {}
 func TestGenerateCode_ReturnValues(t *testing.T) {
 	contractCode := `
 package main
+// @contract:state
 type Contract struct {}
 
 // @contract:view
@@ -208,6 +218,7 @@ import (
 	"fmt"
 )
 
+// @contract:state
 type Contract struct {}
 
 // @contract:mutating
@@ -232,6 +243,7 @@ func (c *Contract) BigMath(num *big.Int) {
 func TestGenerateCode_ReceiverNaming(t *testing.T) {
 	contractCode := `
 package main
+// @contract:state
 type Contract struct {
 	Val int
 }
@@ -255,6 +267,7 @@ func (self *Contract) Increment() {
 func TestGenerateCode_DangerousNames(t *testing.T) {
 	contractCode := `
 package main
+// @contract:state
 type Contract struct {}
 
 // @contract:mutating
@@ -290,6 +303,7 @@ func (c *Contract) EdgeCaseNames(error string, input int, state bool, make []int
 func TestGenerateCode_PointerParameters(t *testing.T) {
 	contractCode := `
 package main
+// @contract:state
 type Contract struct {}
 
 // @contract:mutating
@@ -312,6 +326,7 @@ func (c *Contract) Update(val *int, text *string) {}
 func TestGenerateCode_ValueReceiver(t *testing.T) {
 	contractCode := `
 package main
+// @contract:state
 type Contract struct {}
 
 // @contract:view
@@ -341,7 +356,7 @@ func (c *Contract) RegularMethod() {}
 		t.Errorf("Expected error when no @contract annotations are present, got nil")
 	}
 
-	if !strings.Contains(err.Error(), "no methods or state structs") {
+	if !strings.Contains(err.Error(), "no struct with @contract:state found") {
 		t.Errorf("Expected specific error message about missing annotations, got: %v", err)
 	}
 }
