@@ -1,6 +1,6 @@
 # NEAR CLI Go
 
-A simple CLI tool to manage NEAR smart contract projects. Supports creating, building, deploying contracts, and managing accounts on the NEAR blockchain. Compatible with Linux, macOS, and Windows.
+A simple CLI tool to manage NEAR smart contract projects. Supports creating, building, deploying contracts, and managing accounts on the NEAR blockchain. Supported on Linux (`amd64`/`arm64`) and macOS (`amd64`/`arm64`); Windows is not currently supported (see [Platform Support](#platform-support)).
 
 ---
 
@@ -13,6 +13,42 @@ Before using the `near-go` CLI, ensure you have the following tools installed on
 
 ⚠️ **If any of these tools are missing, you won't be able to use the full functionality of the `near-go` CLI.**  
 This CLI acts as a proxy to `TinyGo`.  
+
+---
+
+## Platform Support
+
+Supported and cross-compiled targets:
+
+| OS    | Architectures     |
+|-------|-------------------|
+| Linux | `amd64`, `arm64`  |
+| macOS | `amd64`, `arm64`  |
+
+These targets are defined by the build and install tooling in this repository:
+
+- `build.sh` cross-compiles exactly these four target/architecture pairs.
+- `install.sh` accepts only Linux and macOS.
+- `setup.sh` downloads the NEAR CLI and TinyGo binaries for the same four targets.
+- `bindata/` embeds per-platform binaries for `darwin` and `linux` only.
+
+There is currently no CI workflow (no `.github/workflows`), so platform support is defined by these scripts and embedded binaries rather than by an automated test matrix.
+
+### Windows
+
+Windows is **not supported** at this time. Known limitations:
+
+- `build.sh` has no Windows target and produces no Windows artifacts.
+- `install.sh` exits with "Unsupported OS" for anything other than Linux or macOS.
+- `setup.sh` has no Windows versions of the NEAR CLI or TinyGo.
+- `bindata/` has no Windows build-tagged file, so `GOOS=windows go build` fails (missing `bindata.NearCli` / `bindata.TinyGoZip`).
+- Helper binaries are referenced without a `.exe` suffix (`near` in `near.go` and `utils.go`, `tinygo` in `utils.go`), so they would not resolve on Windows.
+- The shell scripts require an sh-compatible environment such as WSL or Git Bash; they are not native PowerShell/CMD scripts.
+
+### Other Known Limitations
+
+- `near.go` executes the embedded NEAR CLI from `os.TempDir()`, while `utils.go` writes it to `~/.near-go/near`; these paths currently disagree on every platform.
+- The install and uninstall examples below assume a Unix-like shell (`curl`, `which`, `~/bin`).
 
 ---
 
@@ -38,7 +74,7 @@ Alternatively, [download from GitHub Releases](https://github.com/vlmoon99/near-
 2. Remove it:
 
    ```bash
-   rm -rf /home/your-user/bin/near-go
+   rm -rf ~/bin/near-go
    ```
 
 ---
@@ -220,6 +256,8 @@ This script will:
   - **macOS** (`amd64` and `arm64`)
 - Output binaries named according to their platform and architecture (e.g., `near-cli-linux-amd64`).
 - Zip each binary for easy distribution (e.g., `near-cli-linux-amd64.zip`).
+
+No Windows artifacts are produced.
 
 After running the script, you will find the zipped binaries in the project directory, ready for distribution or testing.
 
