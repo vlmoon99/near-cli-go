@@ -25,4 +25,4 @@ chmod +x "$NEW_BIN_TARGET"
 echo "Done."
 echo "near-go path: $(which near-go)"
 echo "near-go version:"
-near-go --version || true
+near-go --version
