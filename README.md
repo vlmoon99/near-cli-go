@@ -1,6 +1,6 @@
 # NEAR CLI Go
 
-A simple CLI tool to manage NEAR smart contract projects. Supports creating, building, deploying contracts, and managing accounts on the NEAR blockchain. Supported on Linux (`amd64`/`arm64`) and macOS (`amd64`/`arm64`); Windows is not currently supported (see [Platform Support](#platform-support)).
+A simple CLI tool to manage NEAR smart contract projects. Supports creating, building, deploying contracts, and managing accounts on the NEAR blockchain. Configured build/install targets are Linux (`amd64`/`arm64`) and macOS (`amd64`/`arm64`); Windows is not currently supported (see [Platform Support](#platform-support)).
 
 ---
 
@@ -18,21 +18,21 @@ This CLI acts as a proxy to `TinyGo`.
 
 ## Platform Support
 
-Supported and cross-compiled targets:
+Configured build/install targets:
 
 | OS    | Architectures     |
 |-------|-------------------|
 | Linux | `amd64`, `arm64`  |
 | macOS | `amd64`, `arm64`  |
 
-These targets are defined by the build and install tooling in this repository:
+These targets are defined by the build and install tooling in this repository. They are **configured, not verified**: this change did not build or run the CLI on any of the four targets, so successful compilation and runtime operation on all four remain unverified.
 
-- `build.sh` cross-compiles exactly these four target/architecture pairs.
-- `install.sh` accepts only Linux and macOS.
-- `setup.sh` downloads the NEAR CLI and TinyGo binaries for the same four targets.
+- `build.sh` cross-compiles exactly these four target/architecture pairs (requires Bash).
+- `install.sh` accepts only Linux and macOS (POSIX `sh`).
+- `setup.sh` downloads the NEAR CLI and TinyGo binaries for the same four targets (requires Bash).
 - `bindata/` embeds per-platform binaries for `darwin` and `linux` only.
 
-There is currently no CI workflow (no `.github/workflows`), so platform support is defined by these scripts and embedded binaries rather than by an automated test matrix.
+There is currently no CI workflow (no `.github/workflows`), so there is no automated test matrix for any target.
 
 ### Windows
 
@@ -41,9 +41,9 @@ Windows is **not supported** at this time. Known limitations:
 - `build.sh` has no Windows target and produces no Windows artifacts.
 - `install.sh` exits with "Unsupported OS" for anything other than Linux or macOS.
 - `setup.sh` has no Windows versions of the NEAR CLI or TinyGo.
-- `bindata/` has no Windows build-tagged file, so `GOOS=windows go build` fails (missing `bindata.NearCli` / `bindata.TinyGoZip`).
+- `bindata/` has only `darwin` and `linux` build-tagged files; on Windows every `bindata` source file is excluded by build constraints, so `GOOS=windows go build` has no `bindata` implementation to compile.
 - Helper binaries are referenced without a `.exe` suffix (`near` in `near.go` and `utils.go`, `tinygo` in `utils.go`), so they would not resolve on Windows.
-- The shell scripts require an sh-compatible environment such as WSL or Git Bash; they are not native PowerShell/CMD scripts.
+- The shell scripts are not native PowerShell/CMD scripts: `build.sh` and `setup.sh` require Bash (they use arrays, `&>`, `pushd`/`popd`), while `install.sh` is POSIX `sh`. On Windows they need an environment such as WSL or Git Bash.
 
 ### Other Known Limitations
 
