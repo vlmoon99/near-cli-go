@@ -18,10 +18,23 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Read pinned toolchain versions
+        id: versions
+        run: |
+          GO_VERSION="$(awk '$1 == "golang" { print $2; exit }' .tool-versions)"
+          TINYGO_VERSION="$(awk '$1 == "tinygo" { print $2; exit }' .tool-versions)"
+          test -n "$GO_VERSION"
+          test -n "$TINYGO_VERSION"
+          echo "go_version=$GO_VERSION" >> "$GITHUB_OUTPUT"
+          echo "tinygo_version=$TINYGO_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Verify toolchain versions match .tool-versions
+        run: ./scripts/check-toolchain-versions.sh
+
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.23.5'
+          go-version: ${{ steps.versions.outputs.go_version }}
 
       - name: Create placeholder embedded binaries
         run: |

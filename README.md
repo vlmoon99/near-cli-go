@@ -11,6 +11,8 @@ Before using the `near-go` CLI, ensure you have the following tools installed on
 1. **[Go](https://go.dev/doc/install)** – _Required for Go-based development._  
 2. **[TinyGo](https://tinygo.org/getting-started/install/)** – _Required for building smart contracts._  
 
+The supported versions are pinned in [`.tool-versions`](.tool-versions): Go 1.27.4 and TinyGo 0.45.0.
+
 ⚠️ **If any of these tools are missing, you won't be able to use the full functionality of the `near-go` CLI.**  
 This CLI acts as a proxy to `TinyGo`.  
 

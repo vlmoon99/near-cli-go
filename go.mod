@@ -1,6 +1,6 @@
 module github.com/vlmoon99/near-cli-go
 
-go 1.23.5
+go 1.27.4
 
 require github.com/urfave/cli v1.22.16
 

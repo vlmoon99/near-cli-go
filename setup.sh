@@ -2,9 +2,16 @@
 
 set -e
 
-TOOLS_DIR="$(dirname "$0")/bindata/tools"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+TOOLS_DIR="$SCRIPT_DIR/bindata/tools"
 NEAR_VERSION="v0.20.0"
-TINYGO_VERSION="0.39.0"
+
+# TinyGo version comes from .tool-versions, the single source of truth.
+TINYGO_VERSION="${TINYGO_VERSION:-$(awk '$1 == "tinygo" { print $2; exit }' "$SCRIPT_DIR/.tool-versions")}"
+if [ -z "$TINYGO_VERSION" ]; then
+  echo "❌ Error: no 'tinygo <version>' entry in $SCRIPT_DIR/.tool-versions"
+  exit 1
+fi
 
 NEAR_PLATFORMS=(
   "near-cli-rs-aarch64-apple-darwin.tar.gz darwin_arm64"
